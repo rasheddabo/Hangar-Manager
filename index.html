@@ -1,0 +1,1169 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="هنجر التبريد">
+<meta name="theme-color" content="#0E2A38">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='40' fill='%230E2A38'/%3E%3Cg stroke='%238FD3E8' stroke-width='9' stroke-linecap='round'%3E%3Cpath d='M90 42v96M48 66l84 48M48 114l84-48'/%3E%3C/g%3E%3C/svg%3E">
+<title>إدارة هنجر التبريد</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --deep:#0E2A38;
+    --deep2:#123244;
+    --ice:#8FD3E8;
+    --ice-soft:#DCF3F8;
+    --frost:#F5FBFC;
+    --paper:#FDFEFE;
+    --amber:#D98F2B;
+    --amber-soft:#FBEBD3;
+    --green:#3E8E6E;
+    --green-soft:#DFF2E9;
+    --ink:#12262E;
+    --ink-soft:#4C6470;
+    --line:#D6E6EA;
+    --shadow: 0 8px 24px rgba(14,42,56,0.10);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    font-family:'Tajawal','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    background:
+      radial-gradient(circle at 15% 0%, rgba(143,211,232,0.18), transparent 40%),
+      radial-gradient(circle at 90% 10%, rgba(143,211,232,0.10), transparent 35%),
+      var(--frost);
+    color:var(--ink);
+    min-height:100vh;
+  }
+  header{
+    background: linear-gradient(135deg, var(--deep), var(--deep2));
+    color:#fff;
+    padding:28px 24px 64px;
+    position:relative;
+    overflow:hidden;
+  }
+  header::before{
+    content:"";
+    position:absolute; inset:0;
+    background-image: repeating-linear-gradient(45deg, rgba(255,255,255,0.035) 0 2px, transparent 2px 14px);
+    pointer-events:none;
+  }
+  .header-inner{ max-width:980px; margin:0 auto; position:relative; }
+  .eyebrow{
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    font-size:13px; letter-spacing:1px; color:var(--ice);
+    display:flex; align-items:center; gap:8px; margin-bottom:8px;
+  }
+  .eyebrow .dot{ width:7px; height:7px; border-radius:50%; background:var(--ice); box-shadow:0 0 8px var(--ice); }
+  h1{
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    font-weight:900;
+    font-size:30px;
+    margin:0 0 6px;
+  }
+  header p.sub{ margin:0; color:var(--ice-soft); font-size:15px; opacity:0.85;}
+
+  .gauge{
+    position:absolute; left:24px; top:20px;
+    width:74px; height:74px;
+    border-radius:50%;
+    border:2px solid rgba(143,211,232,0.5);
+    display:flex; align-items:center; justify-content:center;
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif; font-weight:700; color:var(--ice);
+    font-size:15px;
+    background:rgba(255,255,255,0.03);
+  }
+
+  .tabs{
+    max-width:980px; margin:-38px auto 0; padding:0 24px;
+    display:flex; gap:10px; position:relative; z-index:2;
+  }
+  .tab-btn{
+    flex:1;
+    background:var(--paper);
+    border:1px solid var(--line);
+    border-radius:14px 14px 0 0;
+    padding:14px 12px;
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    font-weight:700;
+    font-size:15px;
+    color:var(--ink-soft);
+    cursor:pointer;
+    box-shadow: var(--shadow);
+    transition: all .15s ease;
+  }
+  .tab-btn.active{
+    color:var(--deep);
+    background:#fff;
+    border-bottom:3px solid var(--amber);
+  }
+
+  main{ max-width:980px; margin:0 auto; padding:0 24px 60px; }
+  .panel{
+    background:#fff;
+    border:1px solid var(--line);
+    border-radius:0 14px 14px 14px;
+    box-shadow: var(--shadow);
+    padding:26px;
+    margin-bottom:24px;
+  }
+  .panel h2{
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    font-size:19px;
+    color:var(--deep);
+    margin:0 0 18px;
+    display:flex; align-items:center; gap:8px;
+  }
+  .panel h2 .bar{ width:5px; height:20px; background:var(--amber); border-radius:3px; display:inline-block; }
+
+  .grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px;
+  }
+  @media (max-width:640px){ .grid{ grid-template-columns:1fr; } }
+
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--ink-soft);
+    margin-bottom:5px;
+    font-weight:500;
+  }
+  input, select, textarea{
+    width:100%;
+    padding:10px 12px;
+    border:1px solid var(--line);
+    border-radius:9px;
+    font-family:'Tajawal','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    font-size:14.5px;
+    background:var(--frost);
+    color:var(--ink);
+    outline:none;
+  }
+  input:focus, select:focus, textarea:focus{ border-color:var(--ice); background:#fff; }
+  .field{ margin-bottom:14px; }
+
+  .btn{
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    font-weight:700;
+    border:none;
+    border-radius:10px;
+    padding:11px 22px;
+    font-size:14.5px;
+    cursor:pointer;
+    transition: transform .1s ease, opacity .15s ease;
+  }
+  .btn:active{ transform:scale(0.97); }
+  .btn-primary{ background:var(--deep); color:#fff; }
+  .btn-primary:hover{ opacity:0.92; }
+  .btn-outline{ background:#fff; border:1px solid var(--line); color:var(--deep); }
+  .btn-ghost{ background:transparent; color:var(--ink-soft); border:1px solid var(--line); }
+  .btn-danger{ background:#fff; color:#B84A3E; border:1px solid #F0CFC9; }
+  .btn-sm{ padding:7px 13px; font-size:13px; }
+
+  .row-actions{ display:flex; gap:8px; margin-top:16px; flex-wrap:wrap; }
+
+  /* Tenant cards */
+  .tenant-card{
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:16px 18px;
+    margin-bottom:12px;
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:14px;
+    background:linear-gradient(180deg, #fff, #FBFEFE);
+  }
+  .tenant-name{ font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif; font-weight:700; font-size:16.5px; color:var(--deep); }
+  .tenant-meta{ font-size:13.5px; color:var(--ink-soft); margin-top:6px; line-height:1.9; }
+  .tenant-meta b{ color:var(--ink); font-weight:600; }
+  .badge{
+    display:inline-block;
+    font-size:12px;
+    font-weight:700;
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+    padding:4px 11px;
+    border-radius:20px;
+    margin-top:8px;
+  }
+  .badge.paid{ background:var(--green-soft); color:var(--green); }
+  .badge.unpaid{ background:var(--amber-soft); color:var(--amber); }
+  .tenant-actions{ display:flex; flex-direction:column; gap:8px; }
+
+  .empty{
+    text-align:center; padding:34px 10px; color:var(--ink-soft);
+    font-size:14.5px;
+  }
+
+  /* Monthly report */
+  .month-select-row{ display:flex; gap:12px; align-items:flex-end; margin-bottom:20px; flex-wrap:wrap; }
+  .employee-row{ display:flex; gap:10px; margin-bottom:8px; align-items:center; }
+  .employee-row input{ flex:1; }
+  .remove-x{
+    cursor:pointer; color:#B84A3E; font-weight:700; font-size:18px;
+    width:30px; text-align:center; user-select:none;
+  }
+
+  .summary-grid{
+    display:grid; grid-template-columns:repeat(3,1fr); gap:12px; margin-top:20px;
+  }
+  @media (max-width:640px){ .summary-grid{ grid-template-columns:1fr; } }
+  .summary-card{
+    border-radius:12px; padding:16px 18px; border:1px solid var(--line);
+  }
+  .summary-card .label{ font-size:12.5px; color:var(--ink-soft); font-weight:600; }
+  .summary-card .value{ font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif; font-weight:900; font-size:22px; margin-top:6px; }
+  .summary-card.cost{ background:var(--amber-soft); }
+  .summary-card.cost .value{ color:#A8631B; }
+  .summary-card.income{ background:var(--green-soft); }
+  .summary-card.income .value{ color:var(--green); }
+  .summary-card.net{ background:var(--ice-soft); }
+  .summary-card.net .value{ color:var(--deep); }
+  .summary-card.net .value.negative{ color:#B84A3E; }
+
+  .toast{
+    position:fixed; bottom:22px; left:50%; transform:translateX(-50%);
+    background:var(--deep); color:#fff; padding:11px 22px; border-radius:30px;
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif; font-size:14px; font-weight:600;
+    box-shadow:0 8px 20px rgba(0,0,0,0.25); z-index:999;
+    opacity:0; pointer-events:none; transition:opacity .25s ease, bottom .25s ease;
+  }
+  .toast.show{ opacity:1; bottom:32px; }
+
+  /* Print sheet (hidden on screen) */
+  #printSheet{ display:none; }
+
+
+  /* ===== iOS / mobile ===== */
+  html{ -webkit-text-size-adjust:100%; }
+  body{ -webkit-tap-highlight-color:transparent; }
+  input, select, textarea, button{ font-size:16px; }  /* stops iOS zoom-on-focus */
+  header{ padding-top: calc(28px + env(safe-area-inset-top)); }
+
+  @media (max-width:720px){
+    header{ padding-left:16px; padding-right:16px; padding-bottom:56px; }
+    h1{ font-size:22px; }
+    header p.sub{ font-size:13px; }
+    .eyebrow{ font-size:11.5px; }
+    .gauge{
+      width:52px; height:52px; font-size:12px;
+      left:16px; top: calc(14px + env(safe-area-inset-top));
+    }
+    .tabs{ padding:0 12px; gap:6px; margin-top:-30px; }
+    .tab-btn{ padding:12px 6px; font-size:12.5px; border-radius:12px 12px 0 0; }
+    main{ padding:0 12px calc(50px + env(safe-area-inset-bottom)); }
+    .panel{ padding:18px 15px; border-radius:0 12px 12px 12px; margin-bottom:16px; }
+    .panel h2{ font-size:17px; margin-bottom:14px; }
+
+    /* full-width tappable buttons */
+    .row-actions{ flex-direction:column; gap:10px; }
+    .row-actions .btn{ width:100%; padding:14px 18px; }
+    .row-actions .btn-sm{ width:auto; }
+    .month-select-row{ flex-direction:column; align-items:stretch; }
+    .month-select-row .btn{ width:100%; padding:14px 18px; }
+
+    /* tenant + history cards stack */
+    .tenant-card{ flex-direction:column; padding:14px; }
+    .tenant-actions{ flex-direction:row; width:100%; }
+    .tenant-actions .btn{ flex:1; padding:11px 8px; }
+    .tenant-meta{ font-size:13px; line-height:1.85; }
+
+    .employee-row{ gap:8px; }
+    .employee-row input.empSalary{ max-width:110px !important; }
+    .remove-x{ font-size:22px; width:34px; }
+  }
+
+  /* itemized expenses */
+  .expense-row{ display:flex; gap:8px; margin-bottom:8px; align-items:center; flex-wrap:wrap; }
+  .expense-row select.expType{ flex:1; min-width:110px; }
+  .expense-row input.expCustom{ flex:1.2; min-width:120px; display:none; }
+  .expense-row input.expAmount{ max-width:130px; }
+  @media (max-width:720px){
+    .expense-row input.expAmount{ max-width:100px; }
+  }
+
+  /* income estimate hint */
+  .income-hint{
+    margin-top:8px;
+    background:var(--ice-soft);
+    border:1px solid #BFE4EE;
+    border-radius:10px;
+    padding:10px 12px;
+    display:flex; align-items:center; justify-content:space-between;
+    gap:10px; flex-wrap:wrap;
+  }
+  .income-hint .ih-text{ font-size:13px; color:var(--deep); line-height:1.8; }
+  @media (max-width:720px){
+    .income-hint{ flex-direction:column; align-items:stretch; }
+    .income-hint .btn{ width:100%; }
+  }
+
+  /* backup reminder banner */
+  .backup-alert{
+    display:none;
+    background:var(--amber-soft);
+    border:1px solid #EFD3A6;
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:16px;
+  }
+  .backup-alert.show{ display:block; }
+  .backup-alert .ba-title{
+    font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif; font-weight:700; font-size:14.5px;
+    color:#8A5214; margin-bottom:4px;
+  }
+  .backup-alert .ba-text{ font-size:13.5px; color:#8A5214; opacity:.9; line-height:1.7; }
+  .backup-alert .ba-actions{ display:flex; gap:8px; margin-top:12px; flex-wrap:wrap; }
+  .backup-alert .btn-amber{ background:var(--amber); color:#fff; }
+  @media (max-width:720px){
+    .backup-alert .ba-actions{ flex-direction:column; }
+    .backup-alert .ba-actions .btn{ width:100%; padding:13px; }
+  }
+
+  @media print{
+    body *{ visibility:hidden; }
+    #printSheet, #printSheet *{ visibility:visible; }
+    #printSheet{
+      display:block;
+      position:absolute; top:0; left:0; width:100%;
+      padding:30px;
+      font-family:'Tajawal','Segoe UI',-apple-system,'Helvetica Neue',sans-serif;
+      direction:rtl;
+    }
+    .print-title{ font-family:'Cairo','Segoe UI',-apple-system,'Helvetica Neue',sans-serif; font-size:22px; font-weight:900; color:#0E2A38; margin-bottom:4px; }
+    .print-sub{ color:#4C6470; font-size:13px; margin-bottom:24px; }
+    .print-table{ width:100%; border-collapse:collapse; }
+    .print-table td{ padding:12px 4px; border-bottom:1px solid #D6E6EA; font-size:15px; }
+    .print-table td.k{ color:#4C6470; width:35%; font-weight:600; }
+    .print-table td.v{ color:#12262E; font-weight:700; }
+    .print-badge{ display:inline-block; padding:4px 12px; border-radius:20px; font-size:13px; font-weight:700; }
+    .print-badge.paid{ background:#DFF2E9; color:#3E8E6E; }
+    .print-badge.unpaid{ background:#FBEBD3; color:#D98F2B; }
+    .print-summary td{ font-size:16px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="gauge">4°C</div>
+  <div class="header-inner">
+    <div class="eyebrow"><span class="dot"></span>هنجر التبريد — إدارة العقود والحسابات</div>
+    <h1>سجل الإيجار والتقرير الشهري</h1>
+    <p class="sub">تسجيل المستأجرين ومتابعة الدخل والمصاريف الشهرية بسهولة</p>
+  </div>
+</header>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tabBtnTenants" onclick="switchTab('tenants')">سجل الإيجارات</button>
+  <button class="tab-btn" id="tabBtnReport" onclick="switchTab('report')">التقرير الشهري</button>
+  <button class="tab-btn" id="tabBtnHistory" onclick="switchTab('history')">السجل والنسخ الاحتياطي</button>
+</div>
+
+<main>
+
+  <div class="backup-alert" id="backupAlert">
+    <div class="ba-title">تذكير بالنسخة الاحتياطية</div>
+    <div class="ba-text" id="backupAlertText"></div>
+    <div class="ba-actions">
+      <button class="btn btn-amber" onclick="exportBackup()">تنزيل نسخة احتياطية الآن</button>
+      <button class="btn btn-ghost" onclick="snoozeBackup()">ذكّرني بعد أسبوع</button>
+    </div>
+  </div>
+
+  <!-- ===================== TENANTS TAB ===================== -->
+  <div id="tabTenants">
+    <div class="panel">
+      <h2><span class="bar"></span>إضافة مستأجر جديد</h2>
+      <div class="grid">
+        <div class="field">
+          <label>اسم المستأجر</label>
+          <input type="text" id="tName" placeholder="مثال: أبو محمد للخضار">
+        </div>
+        <div class="field">
+          <label>نوع البضاعة</label>
+          <input type="text" id="tGoods" placeholder="مثال: موز وحمضيات">
+        </div>
+        <div class="field">
+          <label>من تاريخ</label>
+          <input type="date" id="tFrom">
+        </div>
+        <div class="field">
+          <label>إلى تاريخ</label>
+          <input type="date" id="tTo">
+        </div>
+        <div class="field">
+          <label>طريقة الدفع</label>
+          <select id="tPayMethod">
+            <option value="نقداً">نقداً</option>
+            <option value="تحويل بنكي">تحويل بنكي</option>
+            <option value="شيك">شيك</option>
+            <option value="دفعات شهرية">دفعات شهرية</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>قيمة الإيجار (د.أ)</label>
+          <input type="number" id="tAmount" placeholder="0.00">
+        </div>
+        <div class="field">
+          <label>هل تم استلام المبلغ؟</label>
+          <select id="tStatus">
+            <option value="paid">تم الاستلام</option>
+            <option value="unpaid">لم يتم الاستلام بعد</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>ملاحظات (اختياري)</label>
+          <input type="text" id="tNotes" placeholder="أي تفاصيل إضافية">
+        </div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-primary" onclick="addTenant()">حفظ المستأجر</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="bar"></span>المستأجرون المسجّلون</h2>
+      <div id="tenantList"><div class="empty">جاري التحميل...</div></div>
+    </div>
+  </div>
+
+  <!-- ===================== MONTHLY REPORT TAB ===================== -->
+  <div id="tabReport" style="display:none;">
+    <div class="panel">
+      <h2><span class="bar"></span>اختيار الشهر</h2>
+      <div class="month-select-row">
+        <div class="field" style="margin-bottom:0; min-width:220px;">
+          <label>الشهر</label>
+          <input type="month" id="monthPicker">
+        </div>
+        <button class="btn btn-outline" onclick="loadMonth()">تحميل بيانات الشهر</button>
+      </div>
+
+      <div class="field">
+        <label>فاتورة الكهرباء (د.أ)</label>
+        <input type="number" id="mElectricity" placeholder="0.00">
+      </div>
+
+      <div class="field">
+        <label>رواتب الموظفين</label>
+        <div id="employeeRows"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="addEmployeeRow()">+ إضافة موظف</button>
+      </div>
+
+      <div class="field">
+        <label>مصاريف أخرى (صيانة، نقل، إلخ)</label>
+        <div id="expenseRows"></div>
+        <button class="btn btn-ghost btn-sm" style="margin-top:6px;" onclick="addExpenseRow()">+ إضافة مصروف</button>
+      </div>
+
+      <div class="field">
+        <label>دخل الشهر (إجمالي ما تم استلامه من المستأجرين) (د.أ)</label>
+        <input type="number" id="mIncome" placeholder="0.00">
+        <div class="income-hint" id="incomeHint" style="display:none;">
+          <div class="ih-text" id="incomeHintText"></div>
+          <button class="btn btn-outline btn-sm" onclick="applyIncomeEstimate()">استخدام هذا الرقم</button>
+        </div>
+      </div>
+
+      <div class="row-actions">
+        <button class="btn btn-primary" onclick="saveMonth()">حفظ بيانات الشهر</button>
+        <button class="btn btn-outline" onclick="printMonth()">تصدير كـ PDF</button>
+      </div>
+
+      <div class="summary-grid" id="summaryGrid" style="display:none;">
+        <div class="summary-card cost">
+          <div class="label">إجمالي المصاريف</div>
+          <div class="value" id="sumCost">0</div>
+        </div>
+        <div class="summary-card income">
+          <div class="label">إجمالي الدخل</div>
+          <div class="value" id="sumIncome">0</div>
+        </div>
+        <div class="summary-card net">
+          <div class="label">صافي الربح</div>
+          <div class="value" id="sumNet">0</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== HISTORY TAB ===================== -->
+  <div id="tabHistory" style="display:none;">
+    <div class="panel">
+      <h2><span class="bar"></span>سجل الأشهر السابقة</h2>
+      <div id="historyList"><div class="empty">لا توجد بيانات محفوظة بعد.</div></div>
+      <div class="summary-grid" id="histTotals" style="display:none;">
+        <div class="summary-card cost"><div class="label">إجمالي المصاريف (كل الأشهر)</div><div class="value" id="hCost">0</div></div>
+        <div class="summary-card income"><div class="label">إجمالي الدخل (كل الأشهر)</div><div class="value" id="hIncome">0</div></div>
+        <div class="summary-card net"><div class="label">صافي الربح التراكمي</div><div class="value" id="hNet">0</div></div>
+      </div>
+      <div class="row-actions" style="margin-top:14px;">
+        <button class="btn btn-outline" onclick="printHistory()">تصدير السجل كـ PDF</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2><span class="bar"></span>النسخ الاحتياطي</h2>
+      <p style="color:var(--ink-soft); font-size:14px; margin-top:0;">
+        البيانات محفوظة داخل هذا المتصفح على هذا الجهاز فقط. لو تم مسح بيانات المتصفح ستُفقد،
+        لذلك ننصح بأخذ نسخة احتياطية كل شهر وحفظ الملف في مكان آمن.
+      </p>
+      <div class="row-actions">
+        <button class="btn btn-primary" onclick="exportBackup()">تنزيل نسخة احتياطية</button>
+        <button class="btn btn-outline" onclick="document.getElementById('importFile').click()">استيراد نسخة احتياطية</button>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importBackup(this)">
+      </div>
+      <div style="margin-top:10px; font-size:13px; color:var(--ink-soft);" id="storageInfo"></div>
+    </div>
+  </div>
+
+</main>
+
+<div class="toast" id="toast"></div>
+
+<!-- Hidden print sheet, filled dynamically -->
+<div id="printSheet"></div>
+
+<script>
+let tenants = [];
+let currentMonthKey = null;
+
+/* ============ STORAGE (localStorage) ============ */
+const DB_PREFIX = 'hangar:';
+const DB = {
+  set(key, value){ localStorage.setItem(DB_PREFIX + key, value); },
+  get(key){ return localStorage.getItem(DB_PREFIX + key); },
+  del(key){ localStorage.removeItem(DB_PREFIX + key); },
+  keys(prefix){
+    const out = [];
+    for(let i=0;i<localStorage.length;i++){
+      const k = localStorage.key(i);
+      if(k && k.startsWith(DB_PREFIX + prefix)) out.push(k.slice(DB_PREFIX.length));
+    }
+    return out;
+  }
+};
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(()=> t.classList.remove('show'), 1800);
+}
+
+function switchTab(tab){
+  document.getElementById('tabTenants').style.display = tab==='tenants' ? 'block':'none';
+  document.getElementById('tabReport').style.display  = tab==='report'  ? 'block':'none';
+  document.getElementById('tabHistory').style.display = tab==='history' ? 'block':'none';
+  document.getElementById('tabBtnTenants').classList.toggle('active', tab==='tenants');
+  document.getElementById('tabBtnReport').classList.toggle('active', tab==='report');
+  document.getElementById('tabBtnHistory').classList.toggle('active', tab==='history');
+  if(tab==='history') renderHistory();
+}
+
+function fmtDate(d){
+  if(!d) return '—';
+  const parts = d.split('-');
+  return parts.length===3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
+}
+function fmtMoney(n){
+  n = Number(n)||0;
+  return n.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
+}
+
+/* ============ TENANTS ============ */
+function loadTenants(){
+  try{
+    const keys = DB.keys('tenant:');
+    const items = [];
+    for(const k of keys){
+      try{
+        const v = DB.get(k);
+        if(v) items.push(JSON.parse(v));
+      }catch(e){}
+    }
+    items.sort((a,b)=> (b.createdAt||0) - (a.createdAt||0));
+    tenants = items;
+  }catch(e){
+    tenants = [];
+  }
+  renderTenants();
+  if(typeof renderIncomeEstimate === 'function') renderIncomeEstimate();
+}
+
+function renderTenants(){
+  const el = document.getElementById('tenantList');
+  if(!tenants.length){
+    el.innerHTML = '<div class="empty">لا يوجد مستأجرون مسجّلون بعد. أضف أول مستأجر أعلاه.</div>';
+    return;
+  }
+  el.innerHTML = tenants.map(t => `
+    <div class="tenant-card">
+      <div>
+        <div class="tenant-name">${escapeHtml(t.name)}</div>
+        <div class="tenant-meta">
+          <b>البضاعة:</b> ${escapeHtml(t.goods || '—')}<br>
+          <b>المدة:</b> ${fmtDate(t.from)} — ${fmtDate(t.to)}<br>
+          <b>طريقة الدفع:</b> ${escapeHtml(t.payMethod)} &nbsp;|&nbsp; <b>القيمة:</b> ${fmtMoney(t.amount)} د.أ
+          ${t.notes ? '<br><b>ملاحظات:</b> ' + escapeHtml(t.notes) : ''}
+        </div>
+        <span class="badge ${t.status}">${t.status==='paid' ? 'تم الاستلام ✓' : 'لم يتم الاستلام'}</span>
+      </div>
+      <div class="tenant-actions">
+        <button class="btn btn-outline btn-sm" onclick="printTenant('${t.id}')">PDF</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteTenant('${t.id}')">حذف</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s){
+  return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+function addTenant(){
+  const name = document.getElementById('tName').value.trim();
+  const goods = document.getElementById('tGoods').value.trim();
+  const from = document.getElementById('tFrom').value;
+  const to = document.getElementById('tTo').value;
+  const payMethod = document.getElementById('tPayMethod').value;
+  const amount = document.getElementById('tAmount').value;
+  const status = document.getElementById('tStatus').value;
+  const notes = document.getElementById('tNotes').value.trim();
+
+  if(!name){ showToast('الرجاء إدخال اسم المستأجر'); return; }
+
+  const id = 't_' + Date.now();
+  const tenant = { id, name, goods, from, to, payMethod, amount, status, notes, createdAt: Date.now() };
+
+  try{
+    DB.set('tenant:' + id, JSON.stringify(tenant));
+    showToast('تم حفظ المستأجر');
+    ['tName','tGoods','tFrom','tTo','tAmount','tNotes'].forEach(id2=> document.getElementById(id2).value='');
+    document.getElementById('tPayMethod').value = 'نقداً';
+    document.getElementById('tStatus').value = 'paid';
+    loadTenants();
+  }catch(e){
+    showToast('حدث خطأ أثناء الحفظ');
+  }
+}
+
+function deleteTenant(id){
+  if(!confirm('هل أنت متأكد من حذف هذا المستأجر؟')) return;
+  try{
+    DB.del('tenant:' + id);
+    showToast('تم الحذف');
+    loadTenants();
+  }catch(e){
+    showToast('حدث خطأ أثناء الحذف');
+  }
+}
+
+function printTenant(id){
+  const t = tenants.find(x=>x.id===id);
+  if(!t) return;
+  const sheet = document.getElementById('printSheet');
+  sheet.innerHTML = `
+    <div class="print-title">عقد إيجار — هنجر التبريد</div>
+    <div class="print-sub">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</div>
+    <table class="print-table">
+      <tr><td class="k">اسم المستأجر</td><td class="v">${escapeHtml(t.name)}</td></tr>
+      <tr><td class="k">نوع البضاعة</td><td class="v">${escapeHtml(t.goods || '—')}</td></tr>
+      <tr><td class="k">من تاريخ</td><td class="v">${fmtDate(t.from)}</td></tr>
+      <tr><td class="k">إلى تاريخ</td><td class="v">${fmtDate(t.to)}</td></tr>
+      <tr><td class="k">طريقة الدفع</td><td class="v">${escapeHtml(t.payMethod)}</td></tr>
+      <tr><td class="k">قيمة الإيجار</td><td class="v">${fmtMoney(t.amount)} د.أ</td></tr>
+      <tr><td class="k">حالة الاستلام</td><td class="v"><span class="print-badge ${t.status}">${t.status==='paid' ? 'تم الاستلام' : 'لم يتم الاستلام'}</span></td></tr>
+      ${t.notes ? `<tr><td class="k">ملاحظات</td><td class="v">${escapeHtml(t.notes)}</td></tr>` : ''}
+    </table>
+  `;
+  window.print();
+}
+
+/* ============ MONTHLY REPORT ============ */
+function addEmployeeRow(name='', salary=''){
+  const wrap = document.getElementById('employeeRows');
+  const row = document.createElement('div');
+  row.className = 'employee-row';
+  row.innerHTML = `
+    <input type="text" placeholder="اسم الموظف" class="empName" value="${escapeHtml(name)}">
+    <input type="number" placeholder="الراتب (د.أ)" class="empSalary" style="max-width:150px;" value="${escapeHtml(salary)}">
+    <span class="remove-x" onclick="this.parentElement.remove()">×</span>
+  `;
+  wrap.appendChild(row);
+}
+
+function getEmployees(){
+  const rows = document.querySelectorAll('#employeeRows .employee-row');
+  const list = [];
+  rows.forEach(r=>{
+    const name = r.querySelector('.empName').value.trim();
+    const salary = Number(r.querySelector('.empSalary').value) || 0;
+    if(name || salary) list.push({name, salary});
+  });
+  return list;
+}
+
+function loadMonth(){
+  const month = document.getElementById('monthPicker').value;
+  if(!month){ showToast('اختر الشهر أولاً'); return; }
+  currentMonthKey = month;
+  document.getElementById('employeeRows').innerHTML = '';
+  document.getElementById('expenseRows').innerHTML = '';
+  try{
+    const raw = DB.get('month:' + month);
+    if(raw){
+      const data = JSON.parse(raw);
+      document.getElementById('mElectricity').value = data.electricity || '';
+      document.getElementById('mIncome').value = data.income || '';
+      (data.employees || []).forEach(e => addEmployeeRow(e.name, e.salary));
+      if(!(data.employees && data.employees.length)) addEmployeeRow();
+      if(data.expenses && data.expenses.length){
+        data.expenses.forEach(x => addExpenseRow(
+          EXPENSE_TYPES.includes(x.type) ? x.type : 'أخرى',
+          x.type==='أخرى' || !EXPENSE_TYPES.includes(x.type) ? (x.label || '') : '',
+          x.amount
+        ));
+      } else if(Number(data.otherCosts)){
+        addExpenseRow('أخرى', 'مصاريف أخرى', data.otherCosts);
+      } else {
+        addExpenseRow();
+      }
+      showToast('تم تحميل بيانات الشهر');
+    } else {
+      document.getElementById('mElectricity').value = '';
+      document.getElementById('mIncome').value = '';
+      addEmployeeRow();
+      addExpenseRow();
+      showToast('شهر جديد — لا توجد بيانات محفوظة بعد');
+    }
+  }catch(e){
+    document.getElementById('mElectricity').value = '';
+    document.getElementById('mIncome').value = '';
+    addEmployeeRow();
+    addExpenseRow();
+  }
+  renderIncomeEstimate();
+  updateSummary();
+}
+
+function saveMonth(){
+  if(!currentMonthKey){
+    const month = document.getElementById('monthPicker').value;
+    if(!month){ showToast('اختر الشهر أولاً'); return; }
+    currentMonthKey = month;
+  }
+  const electricity = Number(document.getElementById('mElectricity').value) || 0;
+  const expenses = getExpenses();
+  const otherCosts = expenses.reduce((s2,e)=> s2 + e.amount, 0);
+  const income = Number(document.getElementById('mIncome').value) || 0;
+  const employees = getEmployees();
+
+  const data = { month: currentMonthKey, electricity, otherCosts, expenses, income, employees };
+  try{
+    data.savedAt = Date.now();
+    DB.set('month:' + currentMonthKey, JSON.stringify(data));
+    showToast('تم حفظ بيانات الشهر');
+    updateSummary();
+    renderHistory();
+    checkBackupReminder();
+  }catch(e){
+    showToast('حدث خطأ أثناء الحفظ');
+  }
+}
+
+function updateSummary(){
+  const electricity = Number(document.getElementById('mElectricity').value) || 0;
+  const otherCosts = expensesTotal();
+  const income = Number(document.getElementById('mIncome').value) || 0;
+  const salaries = getEmployees().reduce((s,e)=> s + e.salary, 0);
+  const totalCost = electricity + otherCosts + salaries;
+  const net = income - totalCost;
+
+  document.getElementById('summaryGrid').style.display = 'grid';
+  document.getElementById('sumCost').textContent = fmtMoney(totalCost) + ' د.أ';
+  document.getElementById('sumIncome').textContent = fmtMoney(income) + ' د.أ';
+  const netEl = document.getElementById('sumNet');
+  netEl.textContent = fmtMoney(net) + ' د.أ';
+  netEl.classList.toggle('negative', net < 0);
+}
+
+function printMonth(){
+  if(!currentMonthKey){ showToast('اختر وحمّل الشهر أولاً'); return; }
+  const electricity = Number(document.getElementById('mElectricity').value) || 0;
+  const expenses = getExpenses();
+  const otherCosts = expenses.reduce((s2,e)=> s2 + e.amount, 0);
+  const income = Number(document.getElementById('mIncome').value) || 0;
+  const employees = getEmployees();
+  const salaries = employees.reduce((s,e)=> s + e.salary, 0);
+  const totalCost = electricity + otherCosts + salaries;
+  const net = income - totalCost;
+
+  const [y,m] = currentMonthKey.split('-');
+  const monthNames = ['','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  const monthLabel = `${monthNames[Number(m)]} ${y}`;
+
+  const empRows = employees.map(e => `<tr><td class="k">${escapeHtml(e.name || 'موظف')}</td><td class="v">${fmtMoney(e.salary)} د.أ</td></tr>`).join('');
+
+  const sheet = document.getElementById('printSheet');
+  sheet.innerHTML = `
+    <div class="print-title">التقرير الشهري — هنجر التبريد</div>
+    <div class="print-sub">الشهر: ${monthLabel} &nbsp;|&nbsp; تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</div>
+    <table class="print-table">
+      <tr><td class="k">فاتورة الكهرباء</td><td class="v">${fmtMoney(electricity)} د.أ</td></tr>
+      ${empRows}
+      ${expenses.map(x=> `<tr><td class="k">${escapeHtml(x.label)}</td><td class="v">${fmtMoney(x.amount)} د.أ</td></tr>`).join('')}
+      <tr><td class="k">دخل الشهر</td><td class="v">${fmtMoney(income)} د.أ</td></tr>
+    </table>
+    <table class="print-table print-summary" style="margin-top:14px;">
+      <tr><td class="k">إجمالي المصاريف</td><td class="v">${fmtMoney(totalCost)} د.أ</td></tr>
+      <tr><td class="k">صافي الربح</td><td class="v">${fmtMoney(net)} د.أ</td></tr>
+    </table>
+  `;
+  window.print();
+}
+
+
+
+/* ============ ITEMIZED EXPENSES ============ */
+const EXPENSE_TYPES = ['صيانة','نقل','أخرى'];
+
+function addExpenseRow(type='صيانة', custom='', amount=''){
+  const wrap = document.getElementById('expenseRows');
+  const row = document.createElement('div');
+  row.className = 'expense-row';
+  const opts = EXPENSE_TYPES.map(t=> `<option value="${t}" ${t===type?'selected':''}>${t}</option>`).join('');
+  row.innerHTML = `
+    <select class="expType" onchange="onExpTypeChange(this)">${opts}</select>
+    <input type="text" class="expCustom" placeholder="اكتب نوع المصروف" value="${escapeHtml(custom)}">
+    <input type="number" class="expAmount" placeholder="المبلغ (د.أ)" value="${escapeHtml(amount)}">
+    <span class="remove-x" onclick="this.parentElement.remove(); updateSummary();">×</span>
+  `;
+  wrap.appendChild(row);
+  onExpTypeChange(row.querySelector('.expType'));
+}
+
+function onExpTypeChange(sel){
+  const row = sel.closest('.expense-row');
+  const custom = row.querySelector('.expCustom');
+  custom.style.display = sel.value === 'أخرى' ? 'block' : 'none';
+  updateSummary();
+}
+
+function getExpenses(){
+  const rows = document.querySelectorAll('#expenseRows .expense-row');
+  const list = [];
+  rows.forEach(r=>{
+    const type = r.querySelector('.expType').value;
+    const custom = r.querySelector('.expCustom').value.trim();
+    const amount = Number(r.querySelector('.expAmount').value) || 0;
+    if(amount || (type==='أخرى' && custom)){
+      list.push({ type, label: type==='أخرى' && custom ? custom : type, amount });
+    }
+  });
+  return list;
+}
+
+function expensesTotal(){
+  return getExpenses().reduce((s,e)=> s + e.amount, 0);
+}
+
+/* ============ INCOME ESTIMATE ============ */
+function monthOverlapsTenant(monthKey, t){
+  const start = monthKey + '-01';
+  const [y,m] = monthKey.split('-').map(Number);
+  const lastDay = new Date(y, m, 0).getDate();
+  const end = `${monthKey}-${String(lastDay).padStart(2,'0')}`;
+  const from = t.from || '0000-01-01';
+  const to = t.to || '9999-12-31';
+  return from <= end && to >= start;
+}
+
+function computeIncomeEstimate(monthKey){
+  let paid = 0, unpaid = 0, nPaid = 0, nUnpaid = 0;
+  tenants.forEach(t=>{
+    if(!monthOverlapsTenant(monthKey, t)) return;
+    const amt = Number(t.amount) || 0;
+    if(t.status === 'paid'){ paid += amt; nPaid++; }
+    else { unpaid += amt; nUnpaid++; }
+  });
+  return { paid, unpaid, nPaid, nUnpaid, total: paid + unpaid };
+}
+
+let currentEstimate = null;
+
+function renderIncomeEstimate(){
+  const box = document.getElementById('incomeHint');
+  const txt = document.getElementById('incomeHintText');
+  if(!currentMonthKey || !tenants.length){ box.style.display='none'; currentEstimate=null; return; }
+  const est = computeIncomeEstimate(currentMonthKey);
+  currentEstimate = est;
+  if(!est.nPaid && !est.nUnpaid){ box.style.display='none'; return; }
+  let msg = `تقدير من سجل الإيجارات لهذا الشهر: المُستلَم <b>${fmtMoney(est.paid)}</b> د.أ (${est.nPaid} مستأجر)`;
+  if(est.nUnpaid) msg += ` — وغير المُستلَم بعد ${fmtMoney(est.unpaid)} د.أ (${est.nUnpaid} مستأجر)`;
+  msg += '.';
+  txt.innerHTML = msg;
+  box.style.display = 'flex';
+}
+
+function applyIncomeEstimate(){
+  if(!currentEstimate) return;
+  document.getElementById('mIncome').value = currentEstimate.paid || '';
+  updateSummary();
+  showToast('تم تعبئة الدخل من سجل الإيجارات');
+}
+
+/* ============ HISTORY ============ */
+const MONTH_NAMES = ['','يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+function monthLabel(key){
+  const [y,m] = String(key).split('-');
+  return `${MONTH_NAMES[Number(m)] || m} ${y}`;
+}
+
+function getAllMonths(){
+  const list = [];
+  DB.keys('month:').forEach(k=>{
+    try{
+      const d = JSON.parse(DB.get(k));
+      const salaries = (d.employees||[]).reduce((s,e)=> s + (Number(e.salary)||0), 0);
+      const cost = (Number(d.electricity)||0) + (Number(d.otherCosts)||0) + salaries;
+      const income = Number(d.income)||0;
+      list.push({...d, salaries, cost, income, net: income - cost});
+    }catch(e){}
+  });
+  list.sort((a,b)=> String(b.month).localeCompare(String(a.month)));
+  return list;
+}
+
+function renderHistory(){
+  const months = getAllMonths();
+  const el = document.getElementById('historyList');
+  const grid = document.getElementById('histTotals');
+  if(!months.length){
+    el.innerHTML = '<div class="empty">لا توجد أشهر محفوظة بعد. احفظ شهراً من تبويب التقرير الشهري.</div>';
+    grid.style.display = 'none';
+    updateStorageInfo();
+    return;
+  }
+  el.innerHTML = months.map(m => `
+    <div class="tenant-card">
+      <div>
+        <div class="tenant-name">${monthLabel(m.month)}</div>
+        <div class="tenant-meta">
+          <b>الكهرباء:</b> ${fmtMoney(m.electricity)} د.أ &nbsp;|&nbsp;
+          <b>الرواتب:</b> ${fmtMoney(m.salaries)} د.أ &nbsp;|&nbsp;
+          <b>مصاريف أخرى:</b> ${fmtMoney(m.otherCosts)} د.أ<br>
+          <b>الدخل:</b> ${fmtMoney(m.income)} د.أ &nbsp;|&nbsp;
+          <b>إجمالي المصاريف:</b> ${fmtMoney(m.cost)} د.أ
+        </div>
+        <span class="badge ${m.net >= 0 ? 'paid':'unpaid'}">صافي: ${fmtMoney(m.net)} د.أ</span>
+      </div>
+      <div class="tenant-actions">
+        <button class="btn btn-outline btn-sm" onclick="openMonth('${m.month}')">فتح</button>
+        <button class="btn btn-danger btn-sm" onclick="deleteMonth('${m.month}')">حذف</button>
+      </div>
+    </div>
+  `).join('');
+
+  const tCost = months.reduce((s,m)=> s+m.cost, 0);
+  const tIncome = months.reduce((s,m)=> s+m.income, 0);
+  grid.style.display = 'grid';
+  document.getElementById('hCost').textContent = fmtMoney(tCost) + ' د.أ';
+  document.getElementById('hIncome').textContent = fmtMoney(tIncome) + ' د.أ';
+  const netEl = document.getElementById('hNet');
+  netEl.textContent = fmtMoney(tIncome - tCost) + ' د.أ';
+  netEl.classList.toggle('negative', (tIncome - tCost) < 0);
+  updateStorageInfo();
+}
+
+function openMonth(key){
+  document.getElementById('monthPicker').value = key;
+  switchTab('report');
+  loadMonth();
+}
+
+function deleteMonth(key){
+  if(!confirm('حذف بيانات شهر ' + monthLabel(key) + '؟')) return;
+  DB.del('month:' + key);
+  showToast('تم الحذف');
+  renderHistory();
+}
+
+function printHistory(){
+  const months = getAllMonths();
+  if(!months.length){ showToast('لا يوجد سجل للطباعة'); return; }
+  const rows = months.map(m => `
+    <tr>
+      <td class="k">${monthLabel(m.month)}</td>
+      <td class="v">${fmtMoney(m.income)}</td>
+      <td class="v">${fmtMoney(m.cost)}</td>
+      <td class="v">${fmtMoney(m.net)}</td>
+    </tr>`).join('');
+  const tCost = months.reduce((s,m)=> s+m.cost, 0);
+  const tIncome = months.reduce((s,m)=> s+m.income, 0);
+  document.getElementById('printSheet').innerHTML = `
+    <div class="print-title">سجل الأشهر — هنجر التبريد</div>
+    <div class="print-sub">تاريخ الطباعة: ${new Date().toLocaleDateString('ar-EG')}</div>
+    <table class="print-table">
+      <tr><td class="k">الشهر</td><td class="v">الدخل</td><td class="v">المصاريف</td><td class="v">الصافي</td></tr>
+      ${rows}
+    </table>
+    <table class="print-table print-summary" style="margin-top:14px;">
+      <tr><td class="k">إجمالي الدخل</td><td class="v">${fmtMoney(tIncome)} د.أ</td></tr>
+      <tr><td class="k">إجمالي المصاريف</td><td class="v">${fmtMoney(tCost)} د.أ</td></tr>
+      <tr><td class="k">صافي الربح التراكمي</td><td class="v">${fmtMoney(tIncome - tCost)} د.أ</td></tr>
+    </table>
+  `;
+  window.print();
+}
+
+
+/* ============ BACKUP REMINDER ============ */
+const BACKUP_INTERVAL_DAYS = 30;
+
+function daysSince(ts){
+  return Math.floor((Date.now() - Number(ts)) / 86400000);
+}
+
+function hasAnyData(){
+  return DB.keys('tenant:').length > 0 || DB.keys('month:').length > 0;
+}
+
+function checkBackupReminder(){
+  const el = document.getElementById('backupAlert');
+  const txt = document.getElementById('backupAlertText');
+  if(!el) return;
+
+  if(!hasAnyData()){ el.classList.remove('show'); return; }
+
+  const snooze = Number(DB.get('meta:backupSnooze') || 0);
+  if(snooze && Date.now() < snooze){ el.classList.remove('show'); return; }
+
+  const last = DB.get('meta:lastBackup');
+
+  if(!last){
+    txt.textContent = 'لم يتم أخذ أي نسخة احتياطية حتى الآن. البيانات محفوظة داخل هذا الجهاز فقط — إذا حُذف التطبيق أو تم مسح بيانات المتصفح ستُفقد نهائياً.';
+    el.classList.add('show');
+    return;
+  }
+
+  const d = daysSince(last);
+  if(d >= BACKUP_INTERVAL_DAYS){
+    txt.textContent = `مرّ ${d} يوماً منذ آخر نسخة احتياطية. يُنصح بأخذ نسخة جديدة وحفظها خارج الجهاز.`;
+    el.classList.add('show');
+  } else {
+    el.classList.remove('show');
+  }
+}
+
+function snoozeBackup(){
+  DB.set('meta:backupSnooze', String(Date.now() + 7*86400000));
+  document.getElementById('backupAlert').classList.remove('show');
+  showToast('سيتم التذكير بعد أسبوع');
+}
+
+/* ============ BACKUP ============ */
+function collectAll(){
+  const data = { app:'hangar-manager', version:1, exportedAt: new Date().toISOString(), records:{} };
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith(DB_PREFIX)) data.records[k.slice(DB_PREFIX.length)] = localStorage.getItem(k);
+  }
+  return data;
+}
+
+function exportBackup(){
+  const data = collectAll();
+  const blob = new Blob([JSON.stringify(data, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const d = new Date();
+  a.href = url;
+  a.download = `hangar-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+  DB.set('meta:lastBackup', String(Date.now()));
+  DB.del('meta:backupSnooze');
+  document.getElementById('backupAlert').classList.remove('show');
+  updateStorageInfo();
+  showToast('تم تنزيل النسخة الاحتياطية — احفظ الملف خارج الجهاز');
+}
+
+function importBackup(input){
+  const file = input.files && input.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try{
+      const data = JSON.parse(reader.result);
+      if(!data || !data.records) throw new Error('bad');
+      if(!confirm('سيتم دمج بيانات الملف مع البيانات الحالية. متابعة؟')) { input.value=''; return; }
+      Object.keys(data.records).forEach(k => DB.set(k, data.records[k]));
+      showToast('تم الاستيراد بنجاح');
+      loadTenants();
+      renderHistory();
+      checkBackupReminder();
+    }catch(e){
+      showToast('الملف غير صالح');
+    }
+    input.value = '';
+  };
+  reader.readAsText(file);
+}
+
+function updateStorageInfo(){
+  const el = document.getElementById('storageInfo');
+  if(!el) return;
+  const nT = DB.keys('tenant:').length;
+  const nM = DB.keys('month:').length;
+  let bytes = 0;
+  for(let i=0;i<localStorage.length;i++){
+    const k = localStorage.key(i);
+    if(k && k.startsWith(DB_PREFIX)) bytes += k.length + (localStorage.getItem(k)||'').length;
+  }
+  const last = DB.get('meta:lastBackup');
+  const lastTxt = last
+    ? `آخر نسخة احتياطية: ${new Date(Number(last)).toLocaleDateString('ar-EG')} (قبل ${daysSince(last)} يوم)`
+    : 'لم يتم أخذ نسخة احتياطية بعد';
+  el.textContent = `المخزّن حالياً: ${nT} مستأجر، ${nM} شهر — الحجم التقريبي ${(bytes/1024).toFixed(1)} كيلوبايت. ${lastTxt}.`;
+}
+
+/* live summary updates */
+document.addEventListener('input', (e)=>{
+  if(['mElectricity','mIncome'].includes(e.target.id)
+     || e.target.classList.contains('empSalary')
+     || e.target.classList.contains('expAmount')){
+    updateSummary();
+  }
+});
+
+/* init */
+(function init(){
+  const now = new Date();
+  const mm = String(now.getMonth()+1).padStart(2,'0');
+  document.getElementById('monthPicker').value = `${now.getFullYear()}-${mm}`;
+  document.getElementById('tFrom').valueAsDate = now;
+  addEmployeeRow();
+  addExpenseRow();
+  currentMonthKey = document.getElementById('monthPicker').value;
+  loadTenants();
+  renderHistory();
+  checkBackupReminder();
+})();
+
+/* re-check when app is reopened from the Home Screen */
+document.addEventListener('visibilitychange', ()=>{
+  if(!document.hidden) checkBackupReminder();
+});
+</script>
+
+</body>
+</html>
